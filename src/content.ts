@@ -208,6 +208,98 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
+    title: "Fully Autonomous Nav Stack (Lite3 Quadruped)",
+    pinned: true,
+    subtitle: "",
+    context: "School Project, 30.119 Intelligent Robotics & 30.114 Advanced Feedback & Control",
+    date: "Nov 2026",
+    facts: [
+      { label: "Role", value: "Uneven Terrain, Curtain Detection, Regression & Field Testing" },
+      { label: "Team", value: "4" },
+      { label: "Timeline", value: "6 weeks" },
+    ],
+    tags: ["ROS2", "YOLO11 Segmentation", "Python", "OpenVINO", "Roboflow", "Claude Code"],
+    accent: ACCENTS.sage,
+    cover: 'public/images/projects/lite3_sitting.jpg',
+    teaser: "Programmed a quadruped robot to autonomously navigate an unknown course while performing CV tasks, winning the Best Innovation Award.",
+    summary: "SUTD's Legged Robot Challenge asks a DEEP Robotics Lite3 quadruped to explore an unmapped 5 × 3 tile maze on its own: crossing uneven terrain, passing a curtain, climbing stairs and completing scene tasks along the way. Our team of four built the autonomy stack in ROS 2 on the robot's CPU-only computer. I owned the uneven-terrain supervisor, the sideways strategy for the slotted ladder and the vision model that tells a curtain from a wall. I also built the regression suite that made late changes safe, and ran the recovery and timing tests on the robot. We placed first in the preliminaries. In the finals, the robot lost odometry early, most likely from network trouble or CPU throttling, and scored 0. Every run after that, including the VIP demonstration, scored full marks, and the team won the Best Innovation award.",
+    summaryImage: '',
+    sections: [
+      {
+        label: "Context",
+        heading: "The Obstacles",
+        image: 'public/images/projects/lite3_map.jpg',
+        blocks: [
+          { type: 'p', text: "The arena is a grid of 1.02 m tiles with an unknown layout. Teams may use the general specifications, but entering maps, routes or obstacle positions, or changing parameters during a 12-minute session, is prohibited. The scored obstacles:" },
+          {
+            type: 'list',
+            items: [
+              "4 Uneven Terrain Modules: Loose blocks, 15° wedges, a roller and a slotted ladder",
+              "Curtain: a movable obstacle that the lidar sees as a solid wall, but the robot is capable of walking through",
+              "Stairs: Shiny staircase that might interfere with the LiDAR",
+              "Scene Cells: Rooms with unique characteristics, hazard symbols, survivors and QR codes to identify",
+            ],
+          },
+          { type: 'p', text: "The robot's Intel NUC has no GPU, and it runs almost everything: the lidar odometry (FAST-LIO), mapping, controllers and vision. Only scene understanding tasks were outsourced to the VLM." },
+        ],
+      },
+      {
+        label: "Design",
+        heading: "Changing the plan, not just the controller",
+        image: 'public/images/projects/lite3_architecture.jpg',
+        blocks: [
+          { type: 'p', lead: "Uneven Terrain Supervisor.", text: "The flat gait trips on blocks and slots, the rugged gait is slow, and the Lite3 can only switch gait while standing still. My node decides where to stop, when to switch and when it's safe to switch back. It detects rough ground within 1.2 m of the front feet, squares up to the module's edge with a RANSAC line fit, and picks the lane with the best footing. It stops 0.35 m out to switch to the rugged gait and crosses at 0.15 m/s. It switches back only once the rear feet are clear and the IMU shows the body standing level. If the body tips past 30° roll or 35° pitch, or the robot stalls, it stops." },
+          { type: 'p', lead: "Crossing the Ladder Sideways.", text: "The ladder was the module the robot failed most. Head-on, its feet landed on rungs or dropped between them, and turning on the slots resulted in odometry drift. I drove the robot by hand over every module, rotating it on each surface, and recorded the runs. The data showed the robot was far steadier with its body parallel to the slots, so I changed the plan. I made the robot turn 90° on flat floor, switch gait, cross sideways at 0.12 m/s, and step out. Later field runs added a 2 s pause before the ladder, because the map only resolves slots when the robot is standing still 0.3 to 0.65 m away." },
+          { type: 'p', lead: "Curtain vs Wall.", text: "I trained a YOLO11n segmentation model with no labelled data to start from. An open-vocabulary model pre-labelled frames from videos and recordings of the course, so labelling in Roboflow became correcting outlines rather than drawing them. Frames the model got wrong on a held-out video went back into the training set. I chose segmentation over boxes because a box around a curtain in a doorway also covers the frame and the wall behind it. The model runs on demand only, since a constant camera stream had once starved the IMU enough for the odometry to lose track. A check takes about 500 ms on the CPU, and a curtain counts only if it appears at the same bearing in 2 of 3 frames." },
+          { type: 'p', lead: "Making the Code Safe to Change.", text: "In the last week, the robot kept backtracking and ending runs early. A review found 924 places in the code that cited a specific run or incident, across 210 incidents. Each narrow fix was reasonable alone, but together they made a system nobody could predict. I built a regression suite of 85 simulated scenarios, with a 16-scenario quick tier that runs in under 10 minutes. Git hooks run it on every navigation change and block the commit if anything that passed before now fails." },
+          { type: 'p', lead: "Working with AI.", text: "Most of the team's code was written with Claude Code under our direction. My part was deciding what each behaviour had to do, and checking it against recorded runs and tests rather than accepting the output. AI made our four-person team far more productive, but it also made narrow fixes cheap to write, which is part of how those 924 special cases built up." },
+        ],
+      },
+      {
+        label: "Solution",
+        heading: "Terrain, curtain and a safety net for changes",
+        image: 'public/images/projects/lite3_team.jpg',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              "Uneven-terrain supervisor: gait switching, lane choice and fail-safe stops, with 652 tests and 36 random simulated courses crossed safely",
+              "Sideways ladder routine: never turns on the slots, and moved into the team's tile-by-tile executor once navigation switched to it",
+              "Curtain detector: a YOLO11n segmentation model exported to OpenVINO (INT8, 480 px), returning bearing, range and confidence on request",
+              "Regression suite and commit gate: 85 scenarios, run before every navigation change",
+              "Recovery test plan: 32 cases for handing the robot back to autonomy after a human rescue, plus a tool to diff the map before and after",
+            ],
+          },
+        ],
+      },
+      {
+        label: "Results",
+        heading: "First, then zero, then full marks",
+        image: 'public/images/projects/lite3_award.jpg',
+        blocks: [
+          {
+            type: 'list',
+            items: [
+              "1st place in the preliminaries",
+              "5 points in the finals, after the robot lost odometry early in the run",
+              "Full marks on every later run, including the VIP demonstration: all terrain modules including the ladder, the curtain, the stairs and the scene tasks",
+              "Best Innovation award, and selected for the VIP demonstration",
+            ],
+          },
+          { type: 'p', lead: "The finals failure.", text: "Early in the finals run, odometry dropped out for about 10 minutes, and even typing in the robot's terminal lagged badly. We suspect the network or CPU throttling on the NUC rather than our code. Recording wasn't allowed during the run, so we couldn't confirm it. A few minutes later, the same software ran a perfect course. It matched the weakness we had measured all project: when the computer or the bridge is overloaded, the IMU rate falls and the odometry loses track. Our preflight checks refused to start a run on a slow IMU, but nothing could recover once it failed mid-run." },
+          { type: 'subheading', text: "What I'd do differently" },
+          {
+            type: 'list',
+            items: [
+              "Build the regression suite in week one. It arrived two days before the competition, after most of the special cases had already piled up.",
+            ],
+          },
+        ],
+      },
+    ],
+    video: '',
+  },
+  {
     title: "Open House Door Gift: Retractable Tape Measure",
     pinned: true,
     subtitle: "",
@@ -320,7 +412,7 @@ export const PROJECTS: Project[] = [
       { label: "Team", value: "3" },
       { label: "Timeline", value: "1 month" },
     ],
-    tags: ["AI-assisted (Claude)"],
+    tags: ["Claude Code"],
     accent: ACCENTS.cyan,
     cover: 'public/images/projects/lyfego_creator.jpg',
     teaser: "Two web portals that match creators with brand deals, backed by about 470 automated tests.",
@@ -828,7 +920,7 @@ export const PROJECTS: Project[] = [
               "Supports eight drones in hardware and code, so it was ready when the fleet grew from five after I left",
             ],
           },
-          { type: 'subheading', text: "What I'd do differently'" },
+          { type: 'subheading', text: "What I'd do differently" },
           {
             type: 'list',
             items: [
@@ -844,7 +936,6 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "Caresino: A Slot Machine that Dispenses Medication",
-    pinned: true,
     subtitle: "",
     context: "School Project, 30.007 Engineering Design & Innovation",
     date: "Aug 2025",
@@ -909,7 +1000,7 @@ export const PROJECTS: Project[] = [
               "Nominated for the Baby Shark Award, an internal venture fund",
             ],
           },
-          { type: 'subheading', text: "What I'd change" },
+          { type: 'subheading', text: "What I'd do differently" },
           {
             type: 'list',
             items: [
