@@ -1482,7 +1482,6 @@ export const PROJECTS: Project[] = [
         heading: "Light, fog and scent on a daily cycle",
         image: [
           {src:'public/images/projects/galleria_scentbooth.jpg', caption: 'Scent Booth'},
-          {src:'public/images/projects/galleria_sitemodel.jpg', caption: '1:50 Site Model'},
         ],
         blocks: [
           {
@@ -1500,7 +1499,9 @@ export const PROJECTS: Project[] = [
       {
         label: "Results",
         heading: "Best in class (tied)",
-        image: 'public/images/projects/galleria_sitemodel.jpg',
+        image: [
+          {src:'public/images/projects/galleria_sitemodel.jpg', caption: '1:50 Site Model'},
+        ],
         blocks: [
           {
             type: 'list',
