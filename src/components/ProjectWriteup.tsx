@@ -1,5 +1,5 @@
 import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
-import type { Project, ProjectBlock } from '../data'
+import type { Project, ProjectBlock, ProjectPhoto } from '../data'
 import { asset, hideIfMissing, safeUrl } from '../lib/utils'
 import { ImageIcon } from './Icons'
 import { button, ExternalLink, isVideoFile, Tags, Visual } from './ui'
@@ -74,46 +74,56 @@ export function properCase(text: string) {
   )
 }
 
+/** A photo field from content.ts (one path, or a list) as a list; '' gives none. */
+function photoList(image: string | ProjectPhoto[], caption?: string): ProjectPhoto[] {
+  return typeof image === 'string' ? (image ? [{ src: image, caption }] : []) : image.filter((p) => p.src)
+}
+const photoAlt = (alt: string, i: number, count: number) => (count > 1 ? `${alt}, photo ${i + 1}` : alt)
+
 /**
- * Photo beside a section: floats right, at most a third of the window's width and
- * height (`--dialog-h`), and the text wraps around it. Phones get a little more than a
- * third, or the text beside it is only a word or two wide.
- * With no photo ('' in content.ts, or a file that fails to load) nothing is drawn and
- * the text takes the full width.
+ * Photos beside a section: a column floated right, at most a third of the window's width,
+ * each photo at most a third of its height (`--dialog-h`), stacked top to bottom, and the
+ * text wraps around them. Phones get a little more than a third, or the text beside it is
+ * only a word or two wide. With no photos nothing is drawn and the text takes the full width;
+ * a file that fails to load hides itself.
  */
-function SidePhoto({ src, alt, caption }: { src: string; alt: string; caption?: string }) {
-  if (!src) return null
-  const photo = 'max-h-[calc(var(--dialog-h)/3)] rounded-sm bg-canvas object-cover'
-  if (!caption) {
-    return <Visual src={src} alt={alt} className={`float-right mb-3 ml-5 mt-1 max-w-[45%] sm:max-w-[33.333%] ${photo}`} />
-  }
-  // The figure is as wide as the photo; `w-0 min-w-full` keeps a long caption from widening it.
+function SidePhotos({ photos, alt }: { photos: ProjectPhoto[]; alt: string }) {
+  if (photos.length === 0) return null
   return (
-    <figure className="float-right mb-3 ml-5 mt-1 w-fit max-w-[45%] sm:max-w-[33.333%]">
-      <Visual src={src} alt={alt} hideParent className={`block max-w-full ${photo}`} />
-      <figcaption className={`w-0 min-w-full ${CAPTION}`}>{caption}</figcaption>
-    </figure>
+    <div className="float-right mb-3 ml-5 mt-1 flex w-fit max-w-[45%] flex-col items-end gap-4 sm:max-w-[33.333%]">
+      {photos.map((p, i) => (
+        // Each figure is as wide as its photo; `w-0 min-w-full` keeps a long caption from widening it.
+        <figure key={`${p.src}-${i}`} className="w-fit max-w-full">
+          <Visual
+            src={p.src}
+            alt={photoAlt(alt, i, photos.length)}
+            hideParent
+            className="block max-h-[calc(var(--dialog-h)/3)] max-w-full rounded-sm bg-canvas object-cover"
+          />
+          {p.caption && <figcaption className={`w-0 min-w-full ${CAPTION}`}>{p.caption}</figcaption>}
+        </figure>
+      ))}
+    </div>
   )
 }
 
 /**
- * Photo (or clip) for a section that has a table. Tables take the full width, so a photo floated
- * beside the text above one would push it down and leave a gap; instead it sits under the table,
- * at most half the window's height. Missing files hide themselves.
+ * Photos (or clips) for a section that has a table. Tables take the full width, so photos floated
+ * beside the text above one would push it down and leave a gap; instead they stack under the table,
+ * each at most half the window's height. Missing files hide themselves.
  */
-function BelowPhoto({ src, alt, caption }: { src: string; alt: string; caption?: string }) {
-  if (!src) return null
-  return (
-    <figure className="w-fit max-w-full">
+function BelowPhotos({ photos, alt }: { photos: ProjectPhoto[]; alt: string }) {
+  return photos.map((p, i) => (
+    <figure key={`${p.src}-${i}`} className="w-fit max-w-full">
       <Visual
-        src={src}
-        alt={alt}
+        src={p.src}
+        alt={photoAlt(alt, i, photos.length)}
         hideParent
         className="block h-auto max-h-[calc(var(--dialog-h)/2)] w-auto max-w-full rounded-sm bg-canvas object-contain"
       />
-      {caption && <figcaption className={`w-0 min-w-full ${CAPTION}`}>{caption}</figcaption>}
+      {p.caption && <figcaption className={`w-0 min-w-full ${CAPTION}`}>{p.caption}</figcaption>}
     </figure>
-  )
+  ))
 }
 
 /**
@@ -304,7 +314,7 @@ export function ProjectWriteup({ project, level }: { project: Project; level: Le
         <Heading level={level} className={headingClass}>
           Overview
         </Heading>
-        <SidePhoto src={project.summaryImage} alt={`${project.title}, overview photo`} caption={project.summaryCaption} />
+        <SidePhotos photos={photoList(project.summaryImage, project.summaryCaption)} alt={`${project.title}, overview photo`} />
         <div className="space-y-6">
           <p className={`${MEASURE} text-[1.05rem] leading-relaxed text-ink/90`}>{project.summary}</p>
           <Tags items={project.tags.map(properCase)} label="Tools and processes" />
@@ -315,17 +325,18 @@ export function ProjectWriteup({ project, level }: { project: Project; level: Le
         const alt = `${project.title}: ${section.heading}`
         // With a table in the section, the photo goes under the (last) table instead of beside the text
         const lastTable = section.blocks.map((b) => b.type).lastIndexOf('table')
+        const photos = photoList(section.image, section.caption)
         return (
           <section key={`${section.heading}-${i}`} id={sectionId(i)} className="flow-root scroll-mt-20 border-t border-line pt-10">
             <Heading level={level} className={headingClass}>
               {section.heading}
             </Heading>
-            {lastTable === -1 && <SidePhoto src={section.image} alt={alt} caption={section.caption} />}
+            {lastTable === -1 && <SidePhotos photos={photos} alt={alt} />}
             <div className="space-y-5">
               {section.blocks.map((block, j) => (
                 <Fragment key={j}>
                   <Block block={block} accent={project.accent} level={sub} />
-                  {j === lastTable && <BelowPhoto src={section.image} alt={alt} caption={section.caption} />}
+                  {j === lastTable && <BelowPhotos photos={photos} alt={alt} />}
                 </Fragment>
               ))}
             </div>

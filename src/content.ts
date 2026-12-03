@@ -157,6 +157,9 @@ export const EXPERIENCES: Experience[] = [
 //   sections[].image  photo beside each section
 //                  These two sit on the right with the text wrapping around them,
 //                  at most a third of the window's width and height.
+//                  For several, give a list: they stack down the right, each with its own caption:
+//                    image: [{ src: 'images/a.jpg', caption: 'First' }, { src: 'images/b.mp4' }]
+//                  (In a section with a table they stack under the table instead.)
 //   video          a YouTube/Vimeo embed URL, or a file such as 'videos/drone.mp4'
 //
 // Optional extras (leave them out, or '', and nothing shows):
@@ -177,10 +180,16 @@ export type ProjectBlock =
   | { type: 'list'; items: string[] }
   | { type: 'table'; head: string[]; rows: string[][] }
 
+/** One photo or clip in a stack, with its own caption. */
+export interface ProjectPhoto {
+  src: string
+  caption?: string
+}
+
 export interface ProjectSection {
   heading: string // says what happened in this part of the project
   label?: string // one-word name for the section index in the project window
-  image: string
+  image: string | ProjectPhoto[] // a list stacks them; `caption` then goes on each one
   caption?: string
   blocks: ProjectBlock[]
 }
@@ -199,7 +208,7 @@ export interface Project {
   coverCaption?: string
   teaser?: string // one sentence for the card, outcome first (about 140 characters). Falls back to the summary.
   summary: string // overview
-  summaryImage: string
+  summaryImage: string | ProjectPhoto[]
   summaryCaption?: string
   sections: ProjectSection[] // only the sections the write-up covers
   video: string

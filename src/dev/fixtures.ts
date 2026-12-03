@@ -143,8 +143,11 @@ const worst: Fixture = {
         },
         {
           heading: 'Exploration & Design Decisions',
-          // No photo: the section text should take the full width
-          image: '',
+          // A section with a table: its photos stack under the table instead
+          image: [
+            { src: img('photo-1485827404703-89b55fcc595e'), caption: 'Anodised housing' },
+            { src: img('photo-1565043666747-69f6646db940') },
+          ],
           blocks: [
             { type: 'p', lead: 'Tracks over propellers.', text: 'Propellers fought the current; tracks clamped to the mesh did not.' },
             { type: 'subheading', text: 'Housing material' },
@@ -161,8 +164,13 @@ const worst: Fixture = {
         },
         {
           heading: 'The Final Solution & Key Features',
-          // A very wide photo: must stay within a third of the window's width
-          image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1800&h=400&fit=crop&auto=format',
+          // A stack: a very wide photo (must stay within a third of the window's width), then a
+          // captioned one under it, then a missing file that must hide itself
+          image: [
+            { src: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1800&h=400&fit=crop&auto=format' },
+            { src: img('photo-1565043666747-69f6646db940'), caption: 'Brush cartridge on the bench, after 400 hours' },
+            { src: 'images/projects/hull-robot/never-uploaded.jpg', caption: 'Hidden with its photo' },
+          ],
           blocks: [
             {
               type: 'p',
