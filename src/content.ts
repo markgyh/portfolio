@@ -1452,7 +1452,7 @@ export const PROJECTS: Project[] = [
       {
         label: "Context",
         heading: "Hostel residents have no commute",
-        image: '',
+        image: 'public/images/projects/galleria_raw.jpg',
         blocks: [
           { type: 'p', text: "The module was open-ended: find a problem faced by people living or working on campus and design a response. Every SUTD student lives in the hostel for at least a year. All five of us were residents and had noticed the same thing. Classmates who commuted used the journey to get ready for the day and to wind down afterwards. Hostel residents walk a few minutes to class, so there is no such buffer between home and work. We didn't run a formal survey, but the insight came from consistent patterns we saw among our peers." },
         ],
@@ -1471,7 +1471,10 @@ export const PROJECTS: Project[] = [
       {
         label: "Solution",
         heading: "Light, fog and scent on a daily cycle",
-        image: '',
+        image: [
+          {src:'public/images/projects/galleria_scentbooth.jpg', caption: 'Scent Booth'},
+          {src:'public/images/projects/galleria_sitemodel.jpg', caption: '1:50 Site Model'},
+        ],
         blocks: [
           {
             type: 'list',
@@ -1488,7 +1491,7 @@ export const PROJECTS: Project[] = [
       {
         label: "Results",
         heading: "Best in class (tied)",
-        image: '',
+        image: 'public/images/projects/galleria_sitemodel.jpg',
         blocks: [
           {
             type: 'list',
